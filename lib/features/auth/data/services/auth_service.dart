@@ -12,11 +12,6 @@ class AuthService {
   // CONFIGURATION FOR LARAGON / LOCALHOST
   // static const String _baseUrl = 'http://10.0.2.2/qparking/api';
 
-  // --- MOCK PERSISTENCE ---
-  // Simulates a persistent database flag for the 'user@cetam.mx' account.
-  // Once set to false, this account is recognized as having completed setup.
-  static bool _userCetamNeedsSetup = true;
-
   /// Simulates a user login API call.
   /// Throws an exception if credentials fail or if the network request fails.
   Future<Map<String, dynamic>> login(String email, String password) async {
@@ -24,26 +19,18 @@ class AuthService {
     await Future.delayed(const Duration(seconds: 2));
 
     // --- MOCK LOGIC (Replace with real HTTP request to Laragon API) ---
+    // Use 'user@cetam.mx' and 'password123' for successful login.
     if (email == 'user@cetam.mx' && password == '12345') {
-      // 1. Check current setup status
-      final bool needsSetup = _userCetamNeedsSetup;
-
-      // 2. If it was a first time, update the mock persistence state
-      if (needsSetup) {
-        _userCetamNeedsSetup = false;
-      }
-
       return {
         'token': 'mock-jwt-token',
         'user_id': '12345',
-        // Returns true only on the very first attempt (Login #1)
-        'is_first_login': needsSetup,
+        'is_first_login': true, // Simulates first login -> Mandates subscription setup
       };
-    } else if (email == 'known@user.com' && password == 'password123') {
+    } else if (email == 'known@user.com' && password == '12345') {
       return {
         'token': 'mock-jwt-token',
         'user_id': '67890',
-        'is_first_login': false, // Simulates returning user (different account)
+        'is_first_login': false, // Simulates returning user -> Goes directly to Home
       };
     } else if (email == 'error@cetam.mx') {
       // Simulate API/Network Error

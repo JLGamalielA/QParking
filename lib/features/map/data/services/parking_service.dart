@@ -52,7 +52,7 @@ class ParkingService {
         'status': 'Disponible',
         'lat': 19.4326,
         'lng': -99.1332,
-        'color_hue': 210.0, // Azure hue (Blue)
+        'color_hue': 210.0,
         'available_spots': 45,
       },
       {
@@ -62,7 +62,7 @@ class ParkingService {
         'status': 'Lleno',
         'lat': 19.4350,
         'lng': -99.1350,
-        'color_hue': 0.0, // Red hue
+        'color_hue': 0.0,
         'available_spots': 0,
       },
       {
@@ -72,7 +72,7 @@ class ParkingService {
         'status': 'Disponible',
         'lat': 19.4290,
         'lng': -99.1600,
-        'color_hue': 120.0, // Green hue
+        'color_hue': 120.0,
         'available_spots': 12,
       },
     ];

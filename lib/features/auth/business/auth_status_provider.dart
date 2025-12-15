@@ -3,8 +3,8 @@
  * Project: QParking
  * File: auth_status_provider.dart
  * Created on: 14/12/2025
- * Created by: Gamaliel Alejandro Juarez Loyde
- * Approved by: Daniel Yair Mendoza
+ * Created by: Gamaliel Alejandro Juarez
+ * Approved by: Gamaliel Alejandro Juarez
  * Description: Riverpod providers for tracking user login and mandatory setup status.
  */
 

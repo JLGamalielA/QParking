@@ -16,8 +16,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-// Removed: import 'package:provider/provider.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart'; // Using standard Riverpod import
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:qparking/core/config/router/app_router.dart';
 import 'package:qparking/core/theme/app_theme.dart';

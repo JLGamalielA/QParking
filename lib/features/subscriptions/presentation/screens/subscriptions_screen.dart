@@ -12,16 +12,17 @@
  * Description: Updated plans to Basic and Premium with specific feature visibility. |
  */
 
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qparking/core/constants/constants_exports.dart';
-import 'package:qparking/core/theme/app_theme.dart';
 import 'package:qparking/core/widgets/widgets_exports.dart';
 import 'package:qparking/features/bank_card/business/payment_provider.dart';
+import 'package:qparking/features/auth/business/auth_status_provider.dart'; // NEW: Auth Status Provider
 
-
-final selectedPlanProvider = StateProvider<int>((ref) => 0);
+// Global Provider for the selected subscription plan
+final selectedPlanProvider = StateProvider<int>((ref) => 0); // Default to 0 (Basic)
 
 class SubscriptionsScreen extends ConsumerStatefulWidget {
   const SubscriptionsScreen({super.key});
@@ -35,21 +36,25 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   @override
   Widget build(BuildContext context) {
     final selectedPlanIndex = ref.watch(selectedPlanProvider);
+    final isSetupMandatory = ref.watch(needsSubscriptionSetupProvider);
 
     return Scaffold(
       backgroundColor: SCAFFOLD_BACKGROUND,
       appBar: AppBar(
-        backgroundColor: AppTheme.primary,
+        backgroundColor: WHITE_COLOR,
         elevation: 0,
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+        // Disable back button if mandatory setup is active to force selection
+        leading: isSetupMandatory
+            ? const SizedBox() // No back button
+            : IconButton(
+          icon: const Icon(Icons.arrow_back, color: PRIMARY_COLOR),
           onPressed: () => context.pop(),
         ),
         title: const Text(
           'Planes y Suscripciones',
           style: TextStyle(
-            color: Colors.white,
+            color: PRIMARY_COLOR,
             fontWeight: FontWeight.w700,
             fontSize: 20,
             fontFamily: 'Noto Sans',
@@ -62,9 +67,32 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              const Text(
+                'Mejora tu experiencia',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  color: GRAY_900,
+                  fontFamily: 'Noto Sans',
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Selecciona el plan que mejor se adapte a tus necesidades de estacionamiento.',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: GRAY_600,
+                  fontFamily: 'Noto Sans',
+                  height: 1.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 32),
+
               // --- Plan Cards ---
 
+              // Plan 0: Básico
               _buildPlanCard(
                 context: context,
                 index: 0,
@@ -73,12 +101,12 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                 price: 'Gratis',
                 features: ['Acceso estándar', 'Historial de 7 días', 'Soporte básico'],
                 onTap: () {
-                  // Direct update for free plan
-                  _updateSelectedPlan(0);
+                  _updateSelectedPlan(0, isPaidPlan: false);
                 },
               ),
               const SizedBox(height: 24),
 
+              // Plan 1: Premium Mensual
               _buildPlanCard(
                 context: context,
                 index: 1,
@@ -92,12 +120,12 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                   'Sin anuncios'
                 ],
                 onTap: () {
-                  // Show payment confirmation before updating
                   _showPaymentConfirmation(1, 'Premium Mensual', '\$99.00');
                 },
               ),
               const SizedBox(height: 24),
 
+              // Plan 2: Anual Pro
               _buildPlanCard(
                 context: context,
                 index: 2,
@@ -127,17 +155,16 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   void _showPaymentConfirmation(int index, String planName, String price) {
     final paymentState = ref.read(paymentModelProvider);
     final activeCard = paymentState.activeCard;
-    final bool hasCard = activeCard != null;
 
-    final String cardText = hasCard
+    final String cardText = activeCard != null
         ? '${activeCard['type']} terminada en ${activeCard['number'].substring(activeCard['number'].length - 4)}'
-        : 'Ningún método de pago activo';
+        : 'No hay tarjeta seleccionada';
 
-    final IconData cardIcon = hasCard
+    final IconData cardIcon = activeCard != null
         ? Icons.credit_card
         : Icons.credit_card_off;
 
-    final Color iconColor = hasCard
+    final Color iconColor = activeCard != null
         ? (activeCard['color'] ?? PRIMARY_COLOR)
         : GRAY_400;
 
@@ -161,6 +188,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Icon
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -182,19 +210,19 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
               ),
               const SizedBox(height: 12),
               // Payment Method Info (Dynamic)
-              Text(
-                hasCard ? 'Método de pago seleccionado:' : 'Acción requerida:',
-                style: const TextStyle(fontSize: 12, color: GRAY_500),
+              const Text(
+                'Método de pago seleccionado:',
+                style: TextStyle(fontSize: 12, color: GRAY_500),
               ),
               const SizedBox(height: 4),
               Text(
                 cardText,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontFamily: 'Noto Sans',
                   fontSize: 14,
-                  fontWeight: hasCard ? FontWeight.w600 : FontWeight.w500,
-                  color: hasCard ? GRAY_900 : AppTheme.danger,
+                  fontWeight: FontWeight.w600,
+                  color: GRAY_900,
                 ),
               ),
             ],
@@ -204,67 +232,54 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Button 1: Pay (if card exists) OR Add Card (if no card)
+                // Primary Action: Pay with current card (Disabled if no card)
                 ElevatedButton(
-                  // Disabled if no card exists, as per request.
-                  onPressed: hasCard
+                  onPressed: activeCard != null
                       ? () {
-                    Navigator.pop(context);
-                    _updateSelectedPlan(index);
+                    Navigator.pop(context); // Close dialog
+                    _updateSelectedPlan(index, isPaidPlan: true); // Proceed with update
                   }
-                      : () {
-                    // Navigate to add card screen when "Agregar Tarjeta" is the action
-                    Navigator.pop(context);
-                    context.push('/add_card');
-                  },
+                      : null, // Disable if no card
                   style: ElevatedButton.styleFrom(
-                    // If no card, change color to primary for CTA, else success for payment
-                    backgroundColor: hasCard ? SUCCESS_COLOR : PRIMARY_COLOR,
+                    backgroundColor: SUCCESS_COLOR,
                     foregroundColor: WHITE_COLOR,
-                    // If no card, the button is not disabled, it's a primary CTA to add a card.
+                    disabledBackgroundColor: GRAY_300,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  child: Text(
-                    // If card exists, show "Pagar...". If not, show "Agregar Tarjeta".
-                    hasCard ? 'Pagar con esta tarjeta' : 'Agregar Tarjeta',
-                    style: const TextStyle(
+                  child: const Text(
+                    'Pagar con esta tarjeta',
+                    style: TextStyle(
                       fontFamily: 'Noto Sans',
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
                 const SizedBox(height: 12),
-
-                // Button 2: Change Method (if card exists) OR HIDE (if no card)
-                if (hasCard)
-                  OutlinedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      context.push('/bank_card');
-                    },
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: PRIMARY_COLOR),
-                      foregroundColor: PRIMARY_COLOR,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                // Secondary Action: Change Method
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.pop(context); // Close dialog
+                    context.push('/bank_card'); // Navigate to payment methods
+                  },
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: PRIMARY_COLOR),
+                    foregroundColor: PRIMARY_COLOR,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text(
-                      'Cambiar método de pago',
-                      style: TextStyle(
-                        fontFamily: 'Noto Sans',
-                        fontWeight: FontWeight.bold,
-                      ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  child: Text(
+                    activeCard == null ? 'Agregar método de pago' : 'Cambiar método de pago',
+                    style: const TextStyle(
+                      fontFamily: 'Noto Sans',
+                      fontWeight: FontWeight.bold,
                     ),
-                  )
-                else
-                // If there is no card, the primary button already shows "Agregar Tarjeta"
-                // and the request implies a single action. We remove the secondary button.
-                  const SizedBox.shrink(),
+                  ),
+                ),
               ],
             ),
           ],
@@ -274,20 +289,30 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   }
 
   /// Updates the global state to reflect the new active plan
-  void _updateSelectedPlan(int index) {
-    // Update the provider state
+  void _updateSelectedPlan(int index, {required bool isPaidPlan}) {
+    // 1. Update the subscription provider state
     ref.read(selectedPlanProvider.notifier).state = index;
 
+    // 2. Clear the mandatory setup flag (ALLOW ACCESS TO /HOME)
+    // This is the key change for the routing requirement.
+    ref.read(needsSubscriptionSetupProvider.notifier).state = false;
+
+    // 3. Show feedback and navigate
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
-          'Plan actualizado correctamente',
+          'Plan actualizado correctamente. Redirigiendo a Inicio.',
           style: TextStyle(fontFamily: 'Noto Sans'),
         ),
         backgroundColor: SUCCESS_COLOR,
-        duration: Duration(seconds: 2),
+        duration: Duration(seconds: 3),
       ),
     );
+
+    // If mandatory setup was pending, navigate to Home after selection
+    if (ref.read(isLoggedInProvider) && !ref.read(needsSubscriptionSetupProvider)) {
+      context.go('/home');
+    }
   }
 
   /// Helper method to build a consistent Plan Card
@@ -300,7 +325,6 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
     required List<String> features,
     required VoidCallback onTap,
   }) {
-
     final bool isCurrent = currentSelectedIndex == index;
 
     final Color cardBackgroundColor = isCurrent ? GRAY_50 : WHITE_COLOR;

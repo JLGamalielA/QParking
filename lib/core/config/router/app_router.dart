@@ -33,9 +33,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // --- Core & Auth Imports ---
 import '../../../features/auth/auth_exports.dart';
-import '../../../features/auth/business/auth_status_provider.dart'; // NEW: Auth status providers
-
-// --- Feature Exports (Barrel Files) ---
+import '../../../features/auth/business/auth_status_provider.dart';
 import '../../../features/home/home_exports.dart';
 import '../../../features/qr_generator/qr_generator_exports.dart';
 import '../../../features/activity/activity_exports.dart';
@@ -55,7 +53,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final needsSubscription = ref.watch(needsSubscriptionSetupProvider);
 
   return GoRouter(
-    initialLocation: '/home',
+    initialLocation: '/login',
 
     // --- REDIRECT LOGIC ---
     redirect: (context, state) {

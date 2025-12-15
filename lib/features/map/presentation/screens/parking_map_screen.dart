@@ -3,11 +3,14 @@
  * Project: QParking
  * File: parking_map_screen.dart
  * Created on: 14/12/2025
- * Created by: Gamaliel Alejandro Juarez Loyde
- * Approved by: Daniel Yair Mendoza
+ * Created by: Gamaliel Alejandro Juarez
+ * Approved by: Daniel Yair Mendoza Alvarez
  *
- * Description: Interactive map with AppBar controls and Bottom Floating Search Filter.
+ * Changelog:
+ * Description: Interactive map showing parking locations.
  */
+
+
 
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -15,7 +18,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qparking/core/constants/constants_exports.dart';
-// Import the service
+import 'package:qparking/core/theme/app_theme.dart';
 import 'package:qparking/features/map/data/services/parking_service.dart';
 
 class ParkingMapScreen extends StatefulWidget {
@@ -29,7 +32,6 @@ class _ParkingMapScreenState extends State<ParkingMapScreen> {
   final Completer<GoogleMapController> _controller = Completer();
   final ParkingService _parkingService = ParkingService();
 
-  // Initial Coordinates (Default fallback)
   static const CameraPosition _kInitialPosition = CameraPosition(
     target: LatLng(19.4326, -99.1332),
     zoom: 14.5,
@@ -39,7 +41,7 @@ class _ParkingMapScreenState extends State<ParkingMapScreen> {
   final Set<Marker> _markers = {};
   Map<String, dynamic>? _selectedParking;
 
-  // Search Radius State (Default 5km)
+  // Search Radius State
   double _searchRadius = 5.0;
   bool _isChangingRadius = false;
 
@@ -58,13 +60,12 @@ class _ParkingMapScreenState extends State<ParkingMapScreen> {
       final parkingList = await _parkingService.getParkingLots();
 
       setState(() {
-        _markers.clear(); // Clear existing markers
+        _markers.clear();
         for (var parking in parkingList) {
           _markers.add(
             Marker(
               markerId: MarkerId(parking['id']),
               position: LatLng(parking['lat'], parking['lng']),
-              // Use hue from data or default to red
               icon: BitmapDescriptor.defaultMarkerWithHue(parking['color_hue'] ?? BitmapDescriptor.hueRed),
               onTap: () {
                 setState(() {
@@ -97,12 +98,11 @@ class _ParkingMapScreenState extends State<ParkingMapScreen> {
     return Scaffold(
       backgroundColor: SCAFFOLD_BACKGROUND,
 
-      // --- 1. Institutional AppBar (Figure 42 Requirement) ---
+      // --- AppBar ---
       appBar: AppBar(
         backgroundColor: PRIMARY_COLOR,
         elevation: 0,
         centerTitle: true,
-        // Menu Icon (Left)
         leading: IconButton(
           icon: const Icon(Icons.menu, color: WHITE_COLOR),
           onPressed: () {
@@ -110,7 +110,7 @@ class _ParkingMapScreenState extends State<ParkingMapScreen> {
             context.pop();
           },
         ),
-        // Title (Center)
+
         title: const Text(
           'Mapa de estacionamientos',
           style: TextStyle(
@@ -121,7 +121,7 @@ class _ParkingMapScreenState extends State<ParkingMapScreen> {
           ),
         ),
         actions: [
-          // Location Button (Right)
+
           IconButton(
             icon: const Icon(Icons.my_location, color: WHITE_COLOR),
             onPressed: _goToMyPosition,
@@ -131,16 +131,15 @@ class _ParkingMapScreenState extends State<ParkingMapScreen> {
 
       body: Stack(
         children: [
-          // --- 2. Background Map ---
+          // --- Background Map ---
           GoogleMap(
             mapType: MapType.normal,
             initialCameraPosition: _kInitialPosition,
             markers: _markers,
-            // Visual circle for search radius
             circles: {
               Circle(
                 circleId: const CircleId('searchRadius'),
-                center: const LatLng(19.4326, -99.1332), // Should update to user pos
+                center: const LatLng(19.4326, -99.1332),
                 radius: _searchRadius * 1000,
                 fillColor: PRIMARY_COLOR.withOpacity(0.05),
                 strokeColor: PRIMARY_COLOR.withOpacity(0.3),
@@ -161,7 +160,7 @@ class _ParkingMapScreenState extends State<ParkingMapScreen> {
             },
           ),
 
-          // --- 3. Bottom Floating Filter (Rounded & Centered) ---
+          // --- Bottom Floating Filter ---
           if (_selectedParking == null)
             Positioned(
               left: 24,
@@ -187,7 +186,7 @@ class _ParkingMapScreenState extends State<ParkingMapScreen> {
               ),
             ),
 
-          // --- 4. Detail Card (On Marker Selection) ---
+          // --- Detail Card  ---
           if (_selectedParking != null)
             Positioned(
               left: 16,
@@ -200,7 +199,7 @@ class _ParkingMapScreenState extends State<ParkingMapScreen> {
     );
   }
 
-  /// View 1: Summary Info
+  /// Summary Info
   Widget _buildRadiusInfo() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -295,7 +294,7 @@ class _ParkingMapScreenState extends State<ParkingMapScreen> {
           child: Slider(
             value: _searchRadius,
             min: 1,
-            max: 20,
+            max: 50,
             divisions: 19,
             onChanged: (value) {
               setState(() {
@@ -377,7 +376,7 @@ class _ParkingMapScreenState extends State<ParkingMapScreen> {
           Text(
             parking['status'],
             style: TextStyle(
-              color: isAvailable ? SUCCESS_COLOR : DANGER_COLOR,
+              color: isAvailable ? SUCCESS_COLOR : AppTheme.danger,
               fontWeight: FontWeight.bold,
               fontSize: 12,
             ),

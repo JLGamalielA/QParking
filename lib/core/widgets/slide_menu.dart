@@ -174,11 +174,6 @@ class SlideMenu extends ConsumerWidget {
                   // --- LÓGICA DE CIERRE DE SESIÓN (Riverpod) ---
                   // 1. Resetear el estado de login
                   ref.read(isLoggedInProvider.notifier).state = false;
-
-                  // 2. Opcional: Resetear el flag de suscripción obligatoria para simular
-                  // que el usuario deberá elegir plan al volver a entrar.
-                  ref.read(needsSubscriptionSetupProvider.notifier).state = true;
-
                   // 3. Navegar a la pantalla de login (GoRouter handles cleanup)
                   context.go('/login');
                 },

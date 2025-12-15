@@ -1,0 +1,1 @@
+ C:\\Users\\clann\\AndroidStudioProjects\\qparking-app-main-g-main\\.dart_tool\\flutter_build\\ed330bce806e96a18c3359ca3cf76104\\native_assets.yaml: 

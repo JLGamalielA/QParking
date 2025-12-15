@@ -21,7 +21,6 @@ import 'package:qparking/core/constants/constants_exports.dart';
 import 'package:qparking/core/utils/app_alerts.dart';
 import 'package:qparking/features/bank_card/business/payment_provider.dart';
 
-// Convertimos a ConsumerStatefulWidget
 class AddBankCardScreen extends ConsumerStatefulWidget {
   const AddBankCardScreen({super.key});
 

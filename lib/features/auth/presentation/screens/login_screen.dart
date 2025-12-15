@@ -19,7 +19,6 @@
  */
 
 library;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,7 +29,12 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/icons/app_icons.dart';
 
-// State providers
+// NEW IMPORTS FOR FUNCTIONALITY (Corrected relative paths)
+import '../../../../core/constants/constants_exports.dart';
+import '../../business/auth_status_provider.dart';
+import '../../data/services/auth_service.dart';
+
+// State providers (Used by the UI structure)
 final loginLoadingProvider = StateProvider.autoDispose<bool>((ref) => false);
 final obscurePasswordProvider = StateProvider.autoDispose<bool>((ref) => true);
 
@@ -46,6 +50,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passCtrl = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
+  // Service instance for API calls and validation
+  final AuthService _authService = AuthService();
+
   @override
   void dispose() {
     _emailCtrl.dispose();
@@ -53,24 +60,66 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
+  // Helper to show centralized error snackbar
+  void _showErrorSnackbar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, style: const TextStyle(color: WHITE_COLOR)),
+        backgroundColor: AppTheme.danger,
+      ),
+    );
+  }
+
   Future<void> _onLogin() async {
+    final email = _emailCtrl.text.trim();
+    final password = _passCtrl.text;
+    final l10n = AppLocalizations.of(context)!;
+
     if (!_formKey.currentState!.validate()) {
       return;
     }
+
+    // Set loading state
     ref.read(loginLoadingProvider.notifier).state = true;
-    await Future.delayed(const Duration(seconds: 2));
 
-    if (!mounted) return;
+    try {
+      // 1. SERVICE CALL (Simulating API)
+      final authData = await _authService.login(email, password);
 
-    ref.read(loginLoadingProvider.notifier).state = false;
-    // MODIFICATION: Navigate to subscriptions screen after successful login (User requirement: First screen should be subscriptions)
-    context.go('/subscriptions');
+      // 2. HANDLE SUCCESS & REDIRECTION LOGIC
+
+      // Check if it's the first login (API response dictates subscription necessity)
+      final bool isFirstLogin = authData['is_first_login'] ?? true;
+
+      // Update global login state
+      ref.read(isLoggedInProvider.notifier).state = true;
+
+      // Set mandatory subscription flag
+      ref.read(needsSubscriptionSetupProvider.notifier).state = isFirstLogin;
+
+      // Reset loading state. Navigation handled by GoRouter's redirect.
+      if (!mounted) return;
+      ref.read(loginLoadingProvider.notifier).state = false;
+
+    } catch (e) {
+      // 3. HANDLE FAILURE
+      if (!mounted) return;
+      ref.read(loginLoadingProvider.notifier).state = false;
+
+      // --- CORRECCIÓN: USANDO STRINGS LITERALES PARA ERROR DE COMPILACIÓN ---
+      final errorMessage = e.toString().contains('Network connection failed')
+          ? 'Error de conexión. Intenta de nuevo.' // Reemplazado l10n.error_network_failed
+          : e.toString().replaceFirst('Exception: ', 'Credenciales inválidas.'); // Reemplazado l10n.error_login_failed
+
+      _showErrorSnackbar(errorMessage);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final isLoading = ref.watch(loginLoadingProvider);
-    const isObscure = true;
+    // Watch the password visibility state from the provider
+    final isObscure = ref.watch(obscurePasswordProvider);
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
@@ -138,13 +187,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         if (value == null || value.isEmpty) {
                           return l10n.error_required_field;
                         }
+                        // Manual validation check for email format
+                        if (!_authService.isValidEmail(value)) {
+                          // --- CORRECCIÓN: USANDO STRING LITERAL ---
+                          return 'El formato del correo electrónico no es válido.'; // Reemplazado l10n.error_invalid_email
+                        }
                         return null;
                       },
                     ),
                   ),
                   const SizedBox(height: 20),
 
-                  // --- Password Input (Clean) ---
+                  // --- Password Input (Functional) ---
                   SizedBox(
                     height: 60,
                     child: TextFormField(

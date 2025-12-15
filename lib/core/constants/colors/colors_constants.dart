@@ -37,6 +37,8 @@ const Color SUCCESS_COLOR = Color(0xFF10B981);
 const Color DANGER_COLOR = Color(0xFFE11D48);
 const Color WARNING_COLOR = Color(0xFFFBA918);
 const Color INFO_COLOR = Color(0xFF1E90FF);
+const Color ACCENT_COLOR = Color(0xFF4F46E5);
+
 
 // ---Complementary colors ---
 const Color COMPLEMENTARY_PINK = Color(0xFFEF4683);

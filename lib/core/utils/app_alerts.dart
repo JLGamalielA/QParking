@@ -105,7 +105,7 @@ class AppAlerts {
                 shape: BoxShape.circle,
               ),
               child: const Icon(
-                Icons.gpp_bad_outlined,
+                Icons.warning_amber_rounded,
                 size: 40,
                 color: WARNING_COLOR,
               ),
